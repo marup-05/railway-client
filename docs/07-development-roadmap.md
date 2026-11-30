@@ -1,26 +1,29 @@
 # 07 — Development Roadmap
 
 ## Status & gates
-All phase deliverables below are **proposed** until the authorization gate is passed.
+Milestones below are **planning only** and are ordered for a solo developer. No development may begin until the sponsor gives explicit approval after reviewing these docs.
 
-- **G0 — Authorization gate:** No code may be written until the sponsor explicitly approves development and closes at least Q-01, Q-02, Q-03, Q-05 and Q-07.
-- Each phase has an exit gate; later phases may be reordered only if dependencies permit.
+- **G0 — Authorization gate:** explicit approval to start implementation. This revision does not pass that gate.
+- **G1 — Design-detail gate:** close design-critical items before the milestone that needs them (Q-03/Q-04 for M1; Q-01/Q-05/Q-09/Q-11 for M2–M3; Q-02 for M4; Q-06/Q-10/Q-12 for M5–M6).
+- No dates are assigned until `[OPEN Q-14]` is answered.
 
-## Phases
+## Milestones
 
-| Phase | Goal | Depends on | Deliverables | Exit gate |
-|---|---|---|---|---|
-| 0 — Discovery & decisions | Close the decision registry; freeze MVP and NFR targets. | Sponsor input | Updated `01`–`06`, completed decision log. | Q-01…Q-05, Q-07 and Q-09 closed sufficiently to design. |
-| 1 — Foundation | Agreed stack scaffold, repo conventions, CI, domain skeleton, persistence, auth skeleton. | G0, Q-01, Q-04, Q-06 | Buildable project, test harness, health endpoint. | Local run + CI green; no business features required. |
-| 2 — Inventory & catalog | Stations, trains, schedules, seat inventory and concurrency strategy. | Q-05, Q-09, Phase 1 | Catalog APIs, admin CRUD, holding mechanism. | Concurrency test shows no oversell. |
-| 3 — Booking core | Search → hold → confirm → ticket → cancel. | Phase 2, Q-09 | J-1 and J-2 implemented per FR-3/FR-4. | MVP booking loop demonstrable. |
-| 4 — Back-office | Admin rule/config UI and booking oversight. | Phase 3, Q-03 | FR-7 complete for the chosen roles. | Role matrix verified. |
-| 5 — Hardening | Security review, NFR validation, observability, accessibility baseline. | Q-06…Q-08, Phases 1–4 | Test suite, logs/metrics, updated docs. | NFR targets met or formally waived. |
-| 6 — Portfolio packaging | Deployment artifacts, demo data, README, screenshots. | Q-04, Phase 5 | Deployable demo, concise case-study docs. | Reviewer can run within an agreed number of steps. |
-| 7 — Future increments | Payments, notifications, staff, integrations, i18n. | Q-02, Q-10…Q-12 | Items from the backlog in `05-mvp-scope.md`. | Prioritized by sponsor. |
+| # | Milestone | Goal | Depends on | Deliverables | Exit gate |
+|---|---|---|---|---|---|
+| M0 | Blueprint sign-off | Review and approve these seven docs. | Sponsor review | Updated `01`–`07`, open-question registry. | Explicit approval to proceed; no code written yet. |
+| M1 | Foundation & auth | Next.js/TypeScript/Tailwind, Express, MongoDB connection, auth, RBAC skeleton. | G0, Q-03, Q-04 | Email/password + Google Login, password hashing, secure sessions, protected APIs, server-side validation, role middleware, env config. | Both login methods work; roles enforced; email verification and messaging absent. |
+| M2 | Data model & approval workflow | Persist the required MongoDB domain data and submission lifecycle. | M1, Q-01, Q-05, Q-09, Q-11 | Train/station/route/coach/seat/seat class/schedule/fare/availability schemas; Operator create/submit; Admin approve/reject; Draft/Pending/Approved/Rejected states; labeled sample data. | Only Approved items are public; Rejected resubmission works; ownership checks verified. |
+| M3 | Search, seat selection & hold | Public browsing and 10-minute seat reservation. | M2, Q-07, Q-11 | Guest search/schedules; Passenger coach/seat selection; exactly 10-minute hold; auto-release; double-booking prevention. | Concurrency/expiry tests pass; no double booking. |
+| M4 | Payment & booking confirmation | SSLCommerz Sandbox end-to-end. | M3, Q-02 | Sandbox session, server-side verification, unique Booking ID, failure paths. | Verified payment only confirms booking; frontend success alone cannot confirm. |
+| M5 | Ticketing & passenger self-service | PDF/QR ticket and cancellation/refund status. | M4, Q-06, Q-10, Q-12 | Downloadable PDF with Booking ID + secure QR; booking history; cancellation request; refund status. | Ticket verified by Operator; policy-driven cancellation/refund confirmed. |
+| M6 | Admin & Operator operations | Complete role-specific management. | M5, Q-05, Q-13 | Admin user/booking/payment/settings/policy management; Operator availability, authorized bookings, passenger detail view, QR verification. | Permission matrix in `03` verified end-to-end. |
+| M7 | Hardening & deployment | Production-minded validation and deploy. | M6, Q-04, Q-07, Q-08 | Security review, tests, logs/health/metrics, accessibility baseline, Vercel/Render/Atlas deployment, Sandbox-only payment. | Agreed NFR/accessibility targets met or formally waived; deployed demo runs. |
+| M8 | Future increments | Post-MVP improvements. | Q-02, Q-01, Q-14 | SSLCommerz Live enablement; expanded labeled sample data; QR/PDF hardening; backlog items from `05`. | Sponsor prioritization and approval. |
 
 ## Sequencing notes
-- Phase 1 must not start before explicit approval (G0).
-- Payment work remains in Phase 7 unless Q-02 is closed to include it earlier.
-- Documentation is updated with each phase; architecture decisions are recorded in the `06` decision log.
-- No dates or effort estimates are provided until Q-12 is answered.
+- One milestone at a time; do not start M1 before G0.
+- M4 depends on a working hold from M3; never confirm on unverified payment.
+- Live SSLCommerz mode belongs only to M8.
+- Stripe, email services, email verification/booking emails, SMS, in-app notifications and notification systems remain excluded at every milestone (`02-requirements.md` §Strict exclusions).
+- Documentation is updated with each milestone; future decisions are recorded in the `06` decision log.

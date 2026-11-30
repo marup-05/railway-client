@@ -1,51 +1,52 @@
 # 05 — MVP Scope
 
 ## MVP thesis
-Prove the core booking loop with production-minded qualities; deliberately exclude capabilities whose requirements are unresolved.
+Deliver a Sandbox-first system covering the full booking loop, Operator submission/Admin approval workflow, PDF/QR ticketing, and role-based management. No notification or email capability is part of the product.
 
-## In scope (M0)
+## In scope (MVP)
 
-| ID | Capability | FR ref | Confidence |
+| ID | Capability | FR ref | Notes |
 |---|---|---|---|
-| M0-1 | Station/journey catalog and search | FR-1 | High (needs data source Q-05) |
-| M0-2 | Seat hold + confirmed booking with reference | FR-3, W-1 | High (needs rules Q-09) |
-| M0-3 | Customer ticket view / list own bookings | FR-4.1 | High |
-| M0-4 | Passenger auth (register/login/session) | FR-2.1–2.2 | Medium (Q-03, Q-06) |
-| M0-5 | Basic cancellation per approved rule | FR-4.2 | Medium (Q-09) |
-| M0-6 | Admin catalog/inventory management | FR-7.1 | Medium (Q-03, Q-05) |
-| M0-7 | Health endpoint, structured logs, repeatable local run, automated tests | NFR-6, NFR-7, NFR-10 | Medium (Q-04) |
+| M0-1 | Guest train search and schedule viewing; only Approved data; sample data labeled | FR-1 | `[OPEN Q-01]` |
+| M0-2 | Email/password + Google Login; RBAC; protected APIs; no email verification | FR-2 | `[OPEN Q-03, Q-13]` |
+| M0-3 | Operator create/submit catalog resources; Admin approve/reject; status lifecycle | FR-3 | `[OPEN Q-05, Q-09, Q-11]` |
+| M0-4 | Passenger coach/seat selection; exactly 10-minute hold; no double booking | FR-4.1–4.2 | `[OPEN Q-11]` |
+| M0-5 | SSLCommerz Sandbox payment with server-side verification; unique Booking ID | FR-4.3–4.4 | `[OPEN Q-02]` |
+| M0-6 | PDF ticket with QR; Operator QR verification | FR-5 | `[OPEN Q-10]` |
+| M0-7 | Passenger history, cancellation request, refund status | FR-6 | `[OPEN Q-06, Q-12]` |
+| M0-8 | Admin user/booking/payment/settings/policy management | FR-7 | `[OPEN Q-13]` |
+| M0-9 | Operator seat availability, authorized bookings, passenger detail view | FR-8 | `[OPEN Q-05]` |
+| M0-10 | MongoDB persistence for all specified domain data; Vercel/Render/Atlas deploy path; tests and health/log basics | FR-3.2, NFR-6/7/10 | `[OPEN Q-04, Q-07]` |
 
-## Explicitly out of MVP (deferred)
+## Explicitly out of scope
+See `02-requirements.md` §Strict exclusions: Stripe; Resend/Nodemailer/SMTP/any email service; email verification; booking emails; SMS; in-app notifications; notification systems. These are not "deferred" — they are excluded entirely.
 
-| Capability | Reason / decision |
+Additional deferrals:
+| Capability | Reason |
 |---|---|
-| Online payment, refunds, webhooks | Scope unresolved `[OPEN Q-02]` |
-| Email/SMS notifications | Channels/templates unresolved `[OPEN Q-10, Q-11]` |
-| Staff, auditor roles and supporting UI | Role set unresolved `[OPEN Q-03]` |
-| External railway data feed | Source unresolved `[OPEN Q-05]` |
-| Audit trail UI, advanced reporting | `[OPEN Q-06]` |
-| i18n / a11y beyond a baseline | `[OPEN Q-08]` |
-| Mobile native app, loyalty, waitlist, seat maps | Not requested; backlog candidates |
+| SSLCommerz Live mode | Sandbox first; enablement criteria pending `[OPEN Q-02]` |
+| Official railway API integration | Explicitly not assumed; sample data only `[OPEN Q-01]` |
+| Numeric NFR/accessibility commitments | Targets pending `[OPEN Q-07, Q-08]` |
+| Expanded admin user operations beyond confirmed scope | Boundaries pending `[OPEN Q-13]` |
 
 ## Proposed MVP exit criteria
-- A passenger can search, hold, confirm, view and cancel a booking; an admin can maintain inventory.
-- A concurrency test demonstrates no oversell (NFR-2).
-- An automated test suite and documented local run pass.
-- No secrets or sensitive PII appear in logs (NFR-1, NFR-8).
-- Numeric NFR targets, if set, are met `[OPEN Q-07]`.
-
-These criteria require sponsor confirmation.
+- Guest can search/view schedules; only Approved schedules/fares are visible; sample data is clearly labeled.
+- Passenger can log in via both methods, hold seats for exactly 10 minutes, pay in Sandbox, and receive confirmation only after server verification.
+- Double-booking and hold-expiry behavior are covered by automated tests.
+- Operator submissions traverse Draft → Pending Approval → Approved/Rejected; only Approved items are bookable.
+- PDF ticket with unique Booking ID and QR is downloadable and verifiable by Operator.
+- Cancellation/refund behavior follows Admin-configured values and SSLCommerz support; no hardcoded window/percentage exists.
+- RBAC, ownership checks, protected APIs, validation and secure sessions are verified; no excluded integration is present.
+- Numeric NFR/accessibility targets, once defined, are met `[OPEN Q-07, Q-08]`.
 
 ## Future enhancements (candidate backlog)
-
 | Priority | Enhancement | Depends on |
 |---|---|---|
-| P1 | Payment + refund integration | Q-02, Q-11 |
-| P1 | Notification delivery | Q-10, Q-11 |
-| P1 | Staff / assisted booking | Q-03 |
-| P2 | External inventory / data integration | Q-05, Q-11 |
-| P2 | Audit UI and reporting | Q-06 |
-| P2 | Waitlist, seat maps, fare classes | Q-09 |
-| P3 | i18n, a11y, mobile client | Q-08 |
+| P1 | SSLCommerz Live enablement | Q-02 |
+| P1 | Refund capability expansion/status mapping | Q-12 |
+| P2 | Expanded labeled sample dataset | Q-01 |
+| P2 | QR/PDF template and verification hardening | Q-10 |
+| P2 | Admin user-management operations beyond MVP | Q-13 |
+| P3 | Accessibility and NFR hardening beyond baseline | Q-07, Q-08 |
 
-Priorities are proposed; no dates are implied `[OPEN Q-12]`.
+Priorities are proposed; no dates are implied until `[OPEN Q-14]` is answered.

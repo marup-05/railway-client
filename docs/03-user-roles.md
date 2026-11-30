@@ -1,42 +1,46 @@
 # 03 — User Roles
 
 ## Status
-Candidate role model. The final set depends on `[OPEN Q-03]`; permissions below are proposals, not grants.
+Role set is confirmed by the sponsor brief: **Admin, Operator, Passenger**, plus unauthenticated **Guest** with read-only browsing. Permissions below are derived from that brief; ambiguous edges are tagged `[OPEN Q-nn]`.
 
-## Role definitions (candidate)
+## Role definitions
 
-| Role | Purpose | Status |
-|---|---|---|
-| Guest | Unauthenticated browser; may browse, checkout only if approved. | Conditional `[OPEN Q-03]` |
-| Passenger | Registered customer owning bookings. | Baseline |
-| Admin | Manages catalog, inventory, rules and overall bookings. | Baseline |
-| Staff | Assists customers at a counter or by phone. | Conditional `[OPEN Q-03]` |
-| Auditor / Support | Read-only oversight of bookings and audit trail. | Conditional `[OPEN Q-03, Q-06]` |
+| Role | Scope |
+|---|---|
+| Guest | Search trains and view schedules only. Must log in to book. |
+| Passenger | Register/login, search, select coach/seats, book and pay, view history, download PDF/QR ticket, request cancellation, check refund status. |
+| Operator | Create and submit trains, coaches, coach-specific seat layouts, seat classes, schedules and fare proposals; manage seat availability and authorized bookings; view relevant passenger details; verify QR tickets. Own resources only unless authorized `[OPEN Q-05]`. |
+| Admin | Manage users, bookings, payments, system settings, cancellation/refund policies; review and approve/reject Operator submissions. |
 
-## Permission matrix (proposed)
+## Permission matrix
 
-Legend: ✅ allowed · ❌ denied · ⚠️ conditional / needs decision · *own* = only own records.
+Legend: ✅ allowed · ❌ denied · ⚠️ restricted/needs decision · *own* = owned by the user/Operator.
 
-| Permission | Guest | Passenger | Admin | Staff | Auditor |
-|---|---|---|---|---|---|
-| P1 Search / view catalog | ✅ | ✅ | ✅ | ✅ | ✅ |
-| P2 Create booking | ⚠️ `[Q-03]` | ✅ | ✅ | ✅ | ❌ |
-| P3 View own bookings / tickets | ⚠️ by reference `[Q-03]` | ✅ *own* | ✅ all | ⚠️ assigned | ❌ |
-| P4 Cancel booking | ⚠️ `[Q-03]` | ✅ *own* | ✅ | ⚠️ assigned | ❌ |
-| P5 Manage catalog / inventory | ❌ | ❌ | ✅ | ⚠️ read-only | ❌ |
-| P6 Configure rules | ❌ | ❌ | ✅ | ❌ | ❌ |
-| P7 View all bookings | ❌ | ❌ | ✅ | ⚠️ filtered | ✅ read-only |
-| P8 Process refunds | ❌ | ❌ | ⚠️ dual control `[Q-06]` | ⚠️ if allowed `[Q-03]` | ❌ |
-| P9 View audit log | ❌ | ❌ | ✅ | ❌ | ✅ |
-| P10 Assist booking on behalf | ❌ | ❌ | ✅ | ✅ | ❌ |
+| Permission | Guest | Passenger | Operator | Admin |
+|---|---|---|---|---|
+| P1 Search trains / view schedules | ✅ | ✅ | ✅ | ✅ |
+| P2 Book and pay | ❌ | ✅ | ⚠️ authorized bookings only `[Q-05]` | ❌ |
+| P3 View own booking history / tickets | ❌ | ✅ *own* | ⚠️ own/authorized `[Q-05]` | ⚠️ via management `[Q-13]` |
+| P4 Request cancellation / check refund status | ❌ | ✅ *own* | ⚠️ authorized `[Q-05]` | ✅ manage |
+| P5 Create/submit catalog resources | ❌ | ❌ | ✅ *own* | ❌ review only `[Q-09]` |
+| P6 Approve/reject submissions | ❌ | ❌ | ❌ | ✅ |
+| P7 Manage users | ❌ | ❌ | ❌ | ✅ boundaries `[Q-13]` |
+| P8 Manage settings / cancellation / refund policy | ❌ | ❌ | ❌ | ✅ values `[Q-06]` |
+| P9 Manage bookings / payments | ❌ | ❌ | ⚠️ authorized `[Q-05]` | ✅ |
+| P10 Manage seat availability | ❌ | ❌ | ✅ *own* | ⚠️ oversight `[Q-05, Q-13]` |
+| P11 View relevant passenger details | ❌ | own only via P3 | ✅ relevant | ✅ via management `[Q-13]` |
+| P12 Verify QR tickets | ❌ | ❌ | ✅ | ⚠️ if required `[Q-10]` |
+| P13 Download PDF ticket | ❌ | ✅ *own* | ⚠️ authorized `[Q-05]` | ⚠️ via management `[Q-13]` |
 
-## Governing rules (proposed)
-- **Ownership**: Passenger scope is limited to own bookings; privileged access must be justified by role.
-- **Least privilege**: deny by default; add permissions only when a confirmed role need exists `[OPEN Q-03]`.
-- **Separation of duties**: refund initiation and approval should not be a single role if refunds exist `[OPEN Q-02, Q-06]`.
-- If guest checkout is rejected, remove Guest P2/P4 and require authentication for J-1.
+## Governing rules
+- **Guest is read-only**: browsing does not grant checkout capability.
+- **Approval gate**: only Approved schedules/fares are public and bookable; Admin alone changes submission status `[Q-09]`.
+- **Ownership**: Passenger scope is own bookings; Operator scope is own resources unless an authorized exception applies `[Q-05]`.
+- **Least privilege**: deny by default; enforce with protected APIs, RBAC and ownership checks.
+- **No email verification and no notification roles/actions**; identity providers are login mechanisms only.
+- Admin "management" is not passenger checkout; P2 remains Passenger/authorized-Operator only.
 
 ## Open decisions affecting this document
-- Final role set and guest access `[OPEN Q-03]`.
-- Whether refunds exist and who may approve them `[OPEN Q-02, Q-06]`.
-- Audit requirements `[OPEN Q-06]`.
+- Authorized Operator exception semantics `[OPEN Q-05]`.
+- Admin user-management and passenger-detail boundaries `[OPEN Q-13]`.
+- Approval edge cases and QR verification scope `[OPEN Q-09, Q-10]`.

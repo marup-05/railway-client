@@ -1,50 +1,57 @@
 # 06 — Risks and Open Questions
 
-This is the single decision registry. Other documents reference `Q-nn`; do not introduce new identifiers elsewhere.
+This is the single decision registry. Confirmed decisions from the sponsor brief are applied in `01`–`05` and are not re-opened here. Other documents reference only the IDs below.
 
 ## Constraints (facts)
-- Workspace was empty at inspection: no Git repo, no code, no manifests, no installed dependencies, no prior conventions.
-- Only authoritative input is the project brief and the seven required document names.
-- Documentation-only phase: no code, packages or application initialization performed.
-- Portfolio-grade plus production-minded intent; timeline and team are undefined `[OPEN Q-12]`.
+- Git repository is present; this revision changed only the seven files in `docs/`. No code, package files, project initialization, or Git operation was performed.
+- Sponsor brief is authoritative; strict exclusions in `02-requirements.md` apply globally.
+- Stack is fixed: Next.js/TypeScript/Tailwind, Node/Express, MongoDB/Atlas, SSLCommerz Sandbox first, Vercel/Render, English only.
+- No official Bangladesh Railway API is assumed; sample data must be labeled as sample.
+- Development is a solo-developer effort; schedule is not yet defined `[OPEN Q-14]`.
 
 ## Open questions
 
 | ID | Question | Why it matters | Blocks | Status |
 |---|---|---|---|---|
-| Q-01 | Which client / server / data-store stack? | Determines architecture, testing and deployment. | 01 architecture, 07 Phase 1 | Open |
-| Q-02 | Are online payment and refunds in the MVP? | Changes booking flow, state model and compliance. | FR-5, W-2, 05 exit | Open |
-| Q-03 | What is the exact role set and is guest checkout allowed? | Drives authentication and permission matrix. | 03, FR-2, FR-7 | Open |
-| Q-04 | What is the deployment / operations target? | Shapes configuration, observability and CI. | NFR-6/10, 07 Phase 6 | Open |
-| Q-05 | What is the source of station/train/schedule/inventory data? | Determines admin scope and data model. | FR-1, FR-7, J-1 | Open |
-| Q-06 | What privacy, retention, compliance and separation-of-duty rules apply? | Affects PII handling, audit and refunds. | NFR-1/8, 03, FR-8 | Open |
-| Q-07 | What are the concrete NFR targets (concurrency, latency, availability, RPO/RTO)? | Prevents untestable claims. | NFR-3/4/5, 05 exit | Open |
-| Q-08 | What device, accessibility and locale targets apply? | Defines UI requirements and test scope. | NFR-9 | Open |
-| Q-09 | What are the business rules (cancellation window, fares, seat classes, quotas, hold TTL)? | Core correctness and edge cases. | FR-3/4/7, W-1, state model | Open |
-| Q-10 | Which notification channels and templates are needed? | Scope of FR-6. | FR-6, J-1 | Open |
-| Q-11 | Which external providers (identity, payment, email/SMS) are used? | Adapter design and secrets handling. | FR-2/5/6, NFR-1 | Open |
-| Q-12 | What are the timeline, team size and review cadence? | Roadmap sequencing and effort. | 07 all phases | Open |
+| Q-01 | What labeled sample data should seed the demo (stations/routes/trains/coaches/seats/classes/schedules/fares) and who supplies it? | Enables browsing/testing without claiming official availability. | FR-1.3, J-1, M0-1 | Open |
+| Q-02 | Who provisions SSLCommerz Sandbox credentials, and what criteria enable Live mode? | Payment and deployment readiness. | FR-4.3, W-2, M0-5, M8 | Open |
+| Q-03 | Who provides Google OAuth client ID/secret and callback URLs for local and Vercel environments? | Login cannot work without configured provider. | FR-2.1, M0-2 | Open |
+| Q-04 | Who owns/provisions Vercel, Render and Atlas projects and environment variables? | Deployment and observability setup. | NFR-6/10, M0-10, M7 | Open |
+| Q-05 | How is the Operator "authorized" exception granted, scoped, revoked and recorded? | Prevents privilege leakage beyond own resources. | FR-3.5, FR-8.1, 03 P2/P5/P9/P10 | Open |
+| Q-06 | What cancellation windows/refund percentages should Admin configure, and must policy exist before cancellation is exercised? | No fixed values may be invented; behavior depends on config. | FR-6.2, FR-7.2, W-5, M0-7 | Open |
+| Q-07 | What are the numeric targets for concurrency, latency, availability, backup and recovery? | Needed to validate 10-minute hold and reliability claims. | NFR-2/4/5, M3, M7 | Open |
+| Q-08 | What accessibility standard/scope applies (English-only is already confirmed)? | Defines UI acceptance and test scope. | NFR-9, M7 | Open |
+| Q-09 | For approved submissions, are edits allowed, is re-approval required, and are rejection notes mandatory? | Completion of approval edge cases; statuses themselves are fixed. | FR-3.3, W-4, submission state table | Open |
+| Q-10 | What QR payload, verification mode (online/offline), and PDF ticket fields/template are required? | Secure QR and PDF need concrete validation rules. | FR-5.1–5.2, FR-8.3, W-6 | Open |
+| Q-11 | How are coach-specific seat layouts represented, seat choices validated, and are there per-booking seat limits? | Required for correct seat selection and hold logic. | FR-3.1, FR-4.1–4.2, W-1 | Open |
+| Q-12 | Which refund operations does the available SSLCommerz Sandbox/Live account actually support, and how are status values mapped? | Refund status depends on provider support. | FR-6.2, W-5, M0-7 | Open |
+| Q-13 | What can Admin do to users (create/deactivate/role change/delete), and what passenger detail fields are "relevant"/retained? | Governs P7, P11 and PII handling. | FR-7.1, FR-8.2, NFR-1/8 | Open |
+| Q-14 | What are the solo-developer milestone dates, timebox and review cadence? | Roadmap currently has no dates. | 07 all milestones | Open |
 
 ## Technical risks
 
 | Risk | Impact | Mitigation | Related |
 |---|---|---|---|
-| Overselling seats under concurrency | Invalid tickets, trust loss | Atomic inventory/hold design, idempotency, concurrency tests | Q-01, Q-07, Q-09 |
-| Ambiguous business rules encoded late | Rework, incorrect behavior | Keep rules configurable; close Q-09 before domain implementation | Q-09 |
-| Payment scope creeps into MVP | Schedule and compliance blow-up | Explicit MVP exclusion until Q-02 is closed | Q-02, Q-11 |
-| External data / integration dependency | Blocked demo | Prefer seeded data until source is decided; isolate adapters | Q-05, Q-11 |
-| Security / PII mistakes in a portfolio demo | Credibility and real risk | Baseline NFR-1/NFR-8; no real PII until Q-06 | Q-06 |
-| Unrealistic NFR targets | Unachievable acceptance | Require measurable targets before committing | Q-07 |
-| Single-developer portfolio timebox | Incomplete hardening | Phase gates and MVP exclusions | Q-12 |
-| Rigid data model for fare / seat rules | Costly changes | Domain separation; rules behind an interface | Q-09 |
+| Double booking despite the 10-minute hold | Invalid tickets, trust loss | Atomic inventory/hold logic, expiry job, idempotency, concurrency tests | Q-07, Q-11 |
+| Frontend-only payment success trusted accidentally | Unpaid confirmed bookings | Server-side SSLCommerz verification on every confirmation path | Q-02 |
+| Refund behavior mismatches provider or policy | Incorrect status/amounts | Config-driven policy; map provider capability explicitly | Q-06, Q-12 |
+| Approval bypass exposes unapproved data | Bookings on invalid fares/schedules | Enforce Approved-only gating server-side in search and booking | Q-09 |
+| Sample data perceived as live official availability | Misleading product claims | Visible sample labeling; no official API integration | Q-01 |
+| Operator privilege leakage | Cross-tenant/unauthorized edits | Ownership checks and documented "authorized" exception | Q-05, Q-13 |
+| OAuth or payment credential misconfiguration | Login/payment outage in demo | Environment ownership and callback/credential checklist | Q-02, Q-03, Q-04 |
+| QR forgery or ambiguous verification | Fraudulent ticket acceptance | Secure QR design and server-side resolution | Q-10 |
+| Scope creep via excluded integrations | Wasted effort and conflicting requirements | Enforce strict exclusions in `02` at review time | — |
+| Undefined NFR/accessibility targets | Unverifiable acceptance criteria | Record measurable targets before hardening milestone | Q-07, Q-08 |
+| Solo-developer time pressure | Incomplete hardening | Milestone gates and explicit deferrals in `05`/`07` | Q-14 |
 
 ## Explicit assumptions to validate (not silent)
-- A web client with an API backend is a common portfolio shape; **not committed** `[OPEN Q-01]`.
-- A relational transactional store is a candidate for inventory correctness; **not committed** `[OPEN Q-01]`.
-- Seeded synthetic data is sufficient for a demo until Q-05 is closed.
-- Terms "journey", "hold", "booking" are working definitions only `[OPEN Q-09]`.
+- Google Login and email/password are the only identity mechanisms; no identity-provider directory sync is assumed `[OPEN Q-03]`.
+- Sandbox is the only payment mode in the MVP; Live is a later configuration change `[OPEN Q-02]`.
+- Sample data is synthetic and explicitly labeled; it is never represented as official live availability `[OPEN Q-01]`.
+- "Authorized" Operator access is an exception requiring definition, not a blanket Admin-equivalent grant `[OPEN Q-05]`.
 
-## Decision log (empty — fill as questions close)
+## Decision log
+Sponsor brief decisions were applied directly in this revision. Future closures should be recorded here.
 
 | Date | Question | Decision | Decided by | Impacted docs |
 |---|---|---|---|---|

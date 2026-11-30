@@ -1,56 +1,81 @@
 # 01 — Project Overview
 
 ## Status & reading guide
-Draft v0.1 — blueprint only. At inspection, the workspace was empty: no application code, manifests, Git history, or prior docs. Nothing outside `docs/` is created. Statements tagged `[OPEN Q-nn]` point to the decision registry in `06-risks-and-open-questions.md`; they are proposed, not approved.
+Draft v0.2 — sponsor decisions applied. This revision updates only the seven existing files in `docs/`. No application code, package files, project initialization, or Git changes were made. Genuinely unresolved items live only in `06-risks-and-open-questions.md` and are referenced as `[OPEN Q-nn]`.
 
 ## Vision (from the project brief)
-A **production-minded, portfolio-grade Railway Ticket Booking System**. "Production-minded" means correctness, security, operability and testability are treated as first-class concerns even if the first release is a portfolio demonstration.
+A **production-minded, portfolio-grade Railway Express Ticket Booking & Management System**. Scope covers public schedule browsing, authenticated booking and payment, Operator submissions, and Admin approval/management. "Production-minded" means correctness, security, operability and testability are first-class even in a portfolio demo.
+
+## Confirmed technical baseline
+
+| Layer | Decision |
+|---|---|
+| Frontend | Next.js, TypeScript, Tailwind CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB; MongoDB Atlas for deployment |
+| Authentication | Email/password + Google Login; password hashing; RBAC; secure sessions |
+| Payment | SSLCommerz, Sandbox first, Live later; server-side verification required |
+| Deployment | Vercel (frontend), Render (API), MongoDB Atlas (data) |
+| Language | English only |
+| Exclusions | Stripe, email services, email verification, booking emails, SMS, in-app notifications — detailed once in `02-requirements.md` §Strict exclusions and applied everywhere |
 
 ## Objectives
 
 **Stated by sponsor**
-- Deliver an end-to-end ticket booking experience suitable for a portfolio.
-- Keep the system production-minded.
+- End-to-end booking plus management experience suitable for a portfolio.
+- Three roles — Admin, Operator, Passenger — with read-only Guest browsing.
+- Sandbox-first payment flow that never trusts a frontend success response.
+- Approval-controlled catalog data: only Admin-approved schedules/fares are bookable.
 
-**Architectural objectives (proposed — confirm)**
+**Architectural objectives (retained from earlier blueprint)**
 - Separation of client, API, domain and persistence concerns.
-- Transactionally safe seat allocation under concurrent demand.
-- Repeatable local setup, automated tests, and basic operability (health, logs).
+- Transactionally safe seat allocation with a fixed 10-minute hold.
+- Repeatable local setup, automated tests, basic operability (health, logs).
 - Decisions captured in documentation rather than left implicit in code.
-
-Depends on `[OPEN Q-01, Q-04, Q-07]`.
 
 ## Scope boundaries
 
-| Area | Current position | Decision needed |
+| Area | Confirmed position | Open detail |
 |---|---|---|
-| Core lifecycle: search → hold → confirm → ticket → view/cancel | Candidate MVP core | Business rules `[OPEN Q-09]` |
-| Accounts & roles | Passenger-centric baseline | Role set / guest access `[OPEN Q-03]` |
-| Online payment, refunds | Not assumed in MVP | `[OPEN Q-02]` |
-| Catalog data origin | Not assumed | Seed vs admin vs external `[OPEN Q-05]` |
-| Notifications | Deferred unless required | `[OPEN Q-10, Q-11]` |
-| Deployment target | Undefined | `[OPEN Q-04]` |
-| Numeric NFR targets | Undefined | `[OPEN Q-07]` |
+| Public browsing | Guests may search trains and view schedules. | Sample data coverage `[OPEN Q-01]` |
+| Booking | Login required; select coach/seat; 10-minute hold; prevent double booking. | Seat/layout rules `[OPEN Q-11]` |
+| Payment | SSLCommerz Sandbox; server-side verification; Live later. | Credentials/Live switch `[OPEN Q-02]` |
+| Ticketing | Downloadable PDF with unique Booking ID and secure QR. | QR/PDF details `[OPEN Q-10]` |
+| Catalog management | Operator submits; Admin approves/rejects; only Approved is public/bookable. | Approval edge cases `[OPEN Q-09]` |
+| Roles | Admin, Operator, Passenger; Guest read-only. | Ownership exception/user boundaries `[OPEN Q-05, Q-13]` |
+| Cancellation/refund | Admin-configured windows/percentages; provider support applies. | Initial policy config `[OPEN Q-06, Q-12]` |
+| Notifications | Explicitly excluded. | None |
+| Deployment | Vercel, Render, MongoDB Atlas. | Provisioning/env ownership `[OPEN Q-04]` |
+| NFR targets | Not numerically defined. | `[OPEN Q-07, Q-08]` |
 
-## High-level logical architecture (technology-neutral)
+## Logical architecture (technology-specific)
 
 ```text
-Client → API / Application → Booking Domain → Persistence
-                        ↘ Integration adapters (identity, payment, notify)
+Browser (Next.js / TypeScript / Tailwind CSS)
+  → Express API (Node.js)
+      • auth/RBAC, ownership checks, server-side validation
+      • catalog + approval workflow, booking/hold, payment verification
+      • ticketing/PDF+QR, admin and operator operations
+  → MongoDB / Atlas
+      • train, station, route, coach, seat, seat class, schedule, fare, availability
+      • submissions, bookings, payments, policies/settings
+  → SSLCommerz (Sandbox now; Live later)
+  → Google OAuth (login provider)
 ```
-Integration adapters are conditional on `[OPEN Q-02, Q-10, Q-11]`. No technology choice is made yet `[OPEN Q-01]`.
+No email, SMS, in-app notification, or Stripe adapter exists.
 
 ## Document map
-- `02-requirements.md` — proposed functional/non-functional requirements and traceability.
-- `03-user-roles.md` — candidate roles and permission matrix.
-- `04-user-workflows.md` — journeys, system workflows, state model.
-- `05-mvp-scope.md` — MVP inclusion/exclusion and future backlog.
+- `02-requirements.md` — confirmed FR/NFR set, strict exclusions, traceability.
+- `03-user-roles.md` — roles and permission matrix.
+- `04-user-workflows.md` — journeys, workflows, state models.
+- `05-mvp-scope.md` — MVP inclusions, deferrals, exit criteria.
 - `06-risks-and-open-questions.md` — decision registry, risks, constraints.
-- `07-development-roadmap.md` — ordered phases and approval gates.
+- `07-development-roadmap.md` — solo-developer milestones and gates.
 
-## Working glossary (definitions to confirm `[OPEN Q-09]`)
-- **Journey**: a scheduled train service between two stations on a date.
-- **Inventory**: seats available for a journey and class.
-- **Hold**: short-lived reservation that prevents oversell.
-- **Booking**: confirmed customer reservation with a reference.
-- **Ticket**: customer-facing artifact derived from a booking.
+## Working glossary
+- **Submission**: Operator-created train, coach, seat layout, seat class, schedule or fare proposal; must be Admin-approved before public use.
+- **Approved schedule/fare**: the only state eligible for public display and booking.
+- **Hold**: exactly 10 minutes of seat reservation during pending payment.
+- **Booking ID**: unique identifier assigned on confirmed booking.
+- **Ticket**: downloadable PDF carrying the Booking ID and a secure QR for verification.
+- **Refund policy**: Admin-configured window and percentage; no fixed values are assumed in these docs.

@@ -1,12 +1,12 @@
 import express, { type NextFunction, type Request, type Response } from "express";
-import { availabilityRouter } from "./modules/availability/availability.route.js";
+import router from "./routes/index.js";
 
 export const app = express();
 
+app.use('/api/v1', router)
+
 app.disable("x-powered-by");
 app.use(express.json());
-
-app.use('/availability', availabilityRouter)
 
 app.get("/", (_req: Request, res: Response) => {
   res.send("Hello World");
